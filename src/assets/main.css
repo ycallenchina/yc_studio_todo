@@ -1,0 +1,53 @@
+/*
+ * 全局基础样式。
+ *
+ * 样式测试阶段：每个区域先用一个纯色占位，方便看清布局范围，正式配色以后再定。
+ * 所有测试色集中定义在 :root 里，换色只改这里。
+ */
+:root {
+  /* 主框体以外的桌面背景 */
+  --c-desktop: #dfe3ea;
+  /* 主框体 */
+  --c-frame: #3f4658;
+  /* 栏目：标题、页签栏、底部栏 */
+  --c-section: #8a96ab;
+  /* 任务列表区域 */
+  --c-list: #5c6679;
+  /* 单条任务 */
+  --c-item: #cdd6e3;
+  /* 按钮：新增、标签、页签、齿轮 */
+  --c-button: #f2b134;
+  /* 当前选中的页签 */
+  --c-active: #e56b6f;
+  /* 标签 */
+  --c-tag: #9bd3ae;
+  /* 菜单 */
+  --c-menu: #ffffff;
+  /* 拖拽时的放置目标 */
+  --c-drop: #ffe66d;
+
+  --text-on-dark: #ffffff;
+  --text-on-light: #1d2433;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  color: var(--text-on-light);
+  background: var(--c-desktop);
+  line-height: 1.5;
+  font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: 15px;
+}
+
+/* SortableJS 拖拽时给原位置占位元素加的类 */
+.dragging-ghost {
+  opacity: 0.35;
+}
