@@ -110,7 +110,12 @@ export const useTodoStore = defineStore('todo', () => {
   /** 勾选框：已完成 <-> 待办 */
   function toggleDone(id: string): void {
     const todo = todos.value.find((item) => item.id === id)
-    if (todo) todo.status = todo.status === 'completed' ? 'todo' : 'completed'
+    if (!todo) return
+    const next = todo.status === 'completed' ? 'todo' : 'completed'
+    todo.status = next
+    // 落到目标列表的末尾，和“飞进页签”的动画落点一致
+    const last = todosByStatus(next).reduce((max, item) => Math.max(max, item.order), -Infinity)
+    todo.order = last + 1
   }
 
   return {

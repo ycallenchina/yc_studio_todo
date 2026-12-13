@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import type { Todo } from '@/types/todo'
 
@@ -9,9 +9,12 @@ const props = defineProps<{
   editing: boolean
   /** 是否有标签按钮正被拖拽（此时任务项才是放置目标） */
   labelDragging: boolean
+  /** 这条任务正飞向目标页签（勾选动画的第二段），原位置在此期间收起 */
+  leaving: boolean
 }>()
 
 const emit = defineEmits<{
+  /** 勾选框被点击。等钩子的动画播完后才发出，由页面接手后面的飞入动画 */
   toggle: []
   /** 结束编辑并提交标题 */
   save: [title: string]
@@ -20,6 +23,61 @@ const emit = defineEmits<{
   /** 标签按钮拖到这条任务上松手 */
   'label-drop': []
 }>()
+
+/* ---------- 勾选框 ---------- */
+
+/** 钩子从左往右画完的时间 */
+const CHECK_MS = 500
+/** 取消完成时钩子收回的时间，比画出来快一些，避免等待 */
+const UNCHECK_MS = 300
+
+/**
+ * 勾选框的本地状态。
+ *
+ * 数据里的状态要等飞入动画结束才改，所以点击后的 0.5 秒里靠这个本地状态撑住勾选框的外观：
+ * - checking：刚点了“完成”，钩子正在画出，之后一直保持画好的样子，直到数据状态改变
+ * - unchecking：刚点了“取消完成”，钩子正在收回，之后一直保持空的样子，直到数据状态改变
+ */
+const checkState = ref<'idle' | 'checking' | 'unchecking'>('idle')
+const isDone = computed(() => props.todo.status === 'completed')
+const checked = computed(() => {
+  if (checkState.value === 'checking') return true
+  if (checkState.value === 'unchecking') return false
+  return isDone.value
+})
+
+// 数据状态改变后，勾选框的外观直接由数据决定，本地状态退出
+watch(isDone, () => {
+  checkState.value = 'idle'
+})
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+}
+
+// 动画等待期间任务可能被删掉（例如导入数据），届时不再通知页面
+let alive = true
+
+onBeforeUnmount(() => {
+  alive = false
+})
+
+async function onCheck(): Promise<void> {
+  // 动画进行中忽略再次点击
+  if (checkState.value !== 'idle') return
+  if (isDone.value) {
+    checkState.value = 'unchecking'
+    await wait(UNCHECK_MS)
+  } else {
+    checkState.value = 'checking'
+    await wait(CHECK_MS)
+  }
+  if (alive) emit('toggle')
+}
+
+/* ---------- 编辑标题 ---------- */
 
 const draft = ref('')
 const inputEl = ref<HTMLInputElement | null>(null)
@@ -47,6 +105,8 @@ function cancel(): void {
   emit('cancel')
 }
 
+/* ---------- 标签按钮的放置目标 ---------- */
+
 /** 标签是否正悬停在这条任务上 */
 const labelOver = ref(false)
 
@@ -71,24 +131,58 @@ function onDrop(event: DragEvent): void {
   labelOver.value = false
   emit('label-drop')
 }
+
+/* ---------- 飞走时原位置收起 ---------- */
+
+const itemEl = ref<HTMLElement | null>(null)
+const leaveStyle = ref<Record<string, string>>({})
+
+watch(() => props.leaving, async (leaving) => {
+  const el = itemEl.value
+  if (!leaving || !el) return
+  // 先把当前高度固定住，再改成 0，高度才能产生过渡
+  leaveStyle.value = { height: `${el.offsetHeight}px` }
+  await nextTick()
+  // 读一次布局高度，让浏览器先按起始高度排版，接下来的改动才会过渡而不是直接跳变
+  void el.offsetHeight
+  leaveStyle.value = {
+    height: '0px',
+    paddingTop: '0px',
+    paddingBottom: '0px',
+    opacity: '0',
+  }
+})
 </script>
 
 <template>
   <li
+    ref="itemEl"
     class="todo-item"
-    :class="{ 'is-editing': editing, 'drop-target': labelOver }"
+    :class="{
+      'is-editing': editing,
+      'is-leaving': leaving,
+      'drop-target': labelOver,
+    }"
+    :style="leaveStyle"
     :data-id="todo.id"
     @dragover="onDragOver"
     @dragleave="onDragLeave"
     @drop="onDrop"
   >
-    <input
-      type="checkbox"
+    <button
+      type="button"
       class="checkbox"
-      :checked="todo.status === 'completed'"
-      :disabled="editing"
-      @change="emit('toggle')"
+      :class="{ 'is-checked': checked, 'is-unchecking': checkState === 'unchecking' }"
+      role="checkbox"
+      :aria-checked="checked"
+      :aria-label="checked ? 'Mark as not completed' : 'Mark as completed'"
+      :disabled="editing || leaving"
+      @click.stop="onCheck"
     >
+      <svg class="check" viewBox="0 0 12 10" aria-hidden="true">
+        <path class="check-path" d="M1.5 5.2 L4.3 8 L10.5 1.6" pathLength="1" />
+      </svg>
+    </button>
     <input
       v-if="editing"
       ref="inputEl"
@@ -101,7 +195,7 @@ function onDrop(event: DragEvent): void {
       @blur="submit"
     >
     <template v-else>
-      <span class="title" :class="{ done: todo.status === 'completed' }">{{ todo.title }}</span>
+      <span class="title" :class="{ done: checked }">{{ todo.title }}</span>
       <span v-for="label in todo.labels" :key="label" class="tag">{{ label }}</span>
     </template>
   </li>
@@ -123,6 +217,104 @@ function onDrop(event: DragEvent): void {
 .todo-item.drop-target {
   background: var(--c-drop);
 }
+
+/* 飞走期间：原位置收起，给飞出去的那一份让位 */
+.todo-item.is-leaving {
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    height 0.65s cubic-bezier(0.4, 0, 0.6, 1),
+    padding 0.65s cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 0.65s ease;
+}
+
+/* ---------- 勾选框 ---------- */
+
+.checkbox {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 6px;
+  /* 未完成：半透明玻璃 */
+  background: rgb(255 255 255 / 13%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    0 1px 3px rgb(0 0 0 / 12%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.15s ease;
+}
+
+.checkbox:hover {
+  background: rgb(255 255 255 / 22%);
+  border-color: rgb(255 255 255 / 55%);
+}
+
+.checkbox:active {
+  transform: scale(0.88);
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid var(--c-drop);
+  outline-offset: 2px;
+}
+
+.checkbox:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* 已完成：绿色底 */
+.checkbox.is-checked {
+  border-color: rgb(0 0 0 / 10%);
+  background: #3dba73;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    0 1px 4px rgb(0 0 0 / 18%);
+}
+
+.checkbox.is-checked:active {
+  background: #36a868;
+}
+
+.check {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 灰色钩子：用虚线长度控制，偏移量为 1 时完全隐藏，为 0 时完整画出 */
+.check-path {
+  fill: none;
+  stroke: #cfd6d2;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.45, 0, 0.3, 1);
+}
+
+.checkbox.is-checked .check-path {
+  stroke-dashoffset: 0;
+}
+
+/* 取消完成时钩子收回得快一些 */
+.checkbox.is-unchecking .check-path {
+  transition-duration: 0.3s;
+}
+
+/* ---------- 编辑与内容 ---------- */
 
 .editor {
   flex: 1;

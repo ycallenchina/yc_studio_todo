@@ -107,6 +107,36 @@ function onDrop(key: TodoStatus): void {
   if (!accepts(key)) return
   emit('drop', key)
 }
+
+/* ---------- 任务飞进来时的反馈 ---------- */
+
+/** 刚有任务落入的页签，会短暂弹一下 */
+const hitKey = ref<TodoStatus | null>(null)
+let hitTimer: ReturnType<typeof setTimeout> | undefined
+
+onBeforeUnmount(() => {
+  clearTimeout(hitTimer)
+})
+
+/** 量出某个页签在页面上的位置，作为任务飞行的终点 */
+function getTabRect(key: TodoStatus): DOMRect | null {
+  const index = props.tabs.findIndex((tab) => tab.key === key)
+  return barEl.value?.querySelectorAll<HTMLElement>('.tab')[index]?.getBoundingClientRect() ?? null
+}
+
+function bounce(key: TodoStatus): void {
+  hitKey.value = null
+  // 先清掉再设回去，连续落入时每次都能重新触发动画
+  requestAnimationFrame(() => {
+    hitKey.value = key
+  })
+  clearTimeout(hitTimer)
+  hitTimer = setTimeout(() => {
+    hitKey.value = null
+  }, 450)
+}
+
+defineExpose({ getTabRect, bounce })
 </script>
 
 <template>
@@ -128,7 +158,7 @@ function onDrop(key: TodoStatus): void {
       :key="tab.key"
       type="button"
       class="tab"
-      :class="{ active: tab.key === modelValue, 'drop-target': overKey === tab.key }"
+      :class="{ active: tab.key === modelValue, 'drop-target': overKey === tab.key, 'is-hit': hitKey === tab.key }"
       @click="select(tab.key)"
       @dragover="onDragOver($event, tab.key)"
       @dragleave="onDragLeave($event, tab.key)"
@@ -194,5 +224,28 @@ function onDrop(key: TodoStatus): void {
 /* 拖拽时的高亮与框体分开：用描边表示可以放置 */
 .tab.drop-target {
   box-shadow: inset 0 0 0 2px var(--c-drop);
+}
+
+/* 有任务落入时弹一下，像被砸到了 */
+.tab.is-hit {
+  animation: tab-hit 0.45s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes tab-hit {
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.18);
+  }
+
+  70% {
+    transform: scale(0.94);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 </style>

@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 
 import AddNewButton from '@/components/AddNewButton.vue'
+import FlyingTodo from '@/components/FlyingTodo.vue'
+import type { Rect } from '@/components/FlyingTodo.vue'
 import FooterBar from '@/components/FooterBar.vue'
 import LabelButton from '@/components/LabelButton.vue'
 import ListTitle from '@/components/ListTitle.vue'
@@ -78,12 +80,85 @@ function cancelEdit(id: string): void {
   }
   editingId.value = null
 }
+
+/* ---------- 勾选后的飞入动画 ---------- */
+
+interface FlightState {
+  id: string
+  title: string
+  labels: string[]
+  checked: boolean
+  from: Rect
+  to: Rect
+}
+
+const tabBarRef = ref<InstanceType<typeof TabBar> | null>(null)
+
+/** 正在飞向目标页签的任务，同一时间只会有一个 */
+const flight = ref<FlightState | null>(null)
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * 勾选框的钩子动画播完后由任务项调用。
+ *
+ * 做法是复制一份任务项，让它沿抛物线飞向目标页签；原位置同时收起。
+ * 等飞行结束才真正修改数据，所以页面不会出现突然消失、突然出现的跳变。
+ */
+function toggleTodo(id: string): void {
+  const todo = todoStore.todos.find((item) => item.id === id)
+  if (!todo) return
+  const wasDone = todo.status === 'completed'
+  const target: TodoStatus = wasDone ? 'todo' : 'completed'
+
+  const targetRect = tabBarRef.value?.getTabRect(target)
+  const sourceRect = document
+    .querySelector<HTMLElement>(`.todo-item[data-id="${id}"]`)
+    ?.getBoundingClientRect()
+  // 以下情况直接改数据、不播飞行动画：
+  // - 已有一条任务正在飞（同一时间只飞一条）
+  // - 系统设置了“减少动态效果”
+  // - 量不到起点或终点的位置
+  if (flight.value || !targetRect || !sourceRect || prefersReducedMotion()) {
+    todoStore.toggleDone(id)
+    return
+  }
+
+  const pick = (rect: DOMRect): Rect => ({
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+  })
+
+  flight.value = {
+    id,
+    title: todo.title,
+    labels: [...todo.labels],
+    checked: !wasDone,
+    from: pick(sourceRect),
+    to: pick(targetRect),
+  }
+}
+
+/** 飞行结束：真正修改数据，目标页签弹一下 */
+function finishFlight(): void {
+  const current = flight.value
+  if (!current) return
+  const wasDone = todoStore.todos.find((item) => item.id === current.id)?.status === 'completed'
+  flight.value = null
+  todoStore.toggleDone(current.id)
+  tabBarRef.value?.bounce(wasDone ? 'todo' : 'completed')
+}
 </script>
 
 <template>
   <main class="todo-page">
     <ListTitle title="[GLASS TODO]" />
     <TabBar
+      ref="tabBarRef"
       v-model="layoutStore.activeTab"
       :tabs="TABS"
       :dragging="draggingId !== null"
@@ -93,7 +168,7 @@ function cancelEdit(id: string): void {
     <TodoList
       :todos="visibleTodos"
       :editing-id="editingId"
-      @toggle="todoStore.toggleDone"
+      @toggle="toggleTodo"
       @save="saveTitle"
       @cancel="cancelEdit"
       @drag-start="draggingId = $event"
@@ -101,6 +176,7 @@ function cancelEdit(id: string): void {
       @reorder="(oldIndex, newIndex) => todoStore.reorder(layoutStore.activeTab, oldIndex, newIndex)"
       :label-dragging="labelDragging"
       :adding="adding"
+      :flying-id="flight ? flight.id : null"
       @label-drop="addLabel"
       @insert-at="insertNew"
     />
@@ -117,6 +193,19 @@ function cancelEdit(id: string): void {
       />
       <SettingsMenu />
     </FooterBar>
+    <!-- 飞行中的那一份任务直接贴在页面上，不参与主框体的布局 -->
+    <Teleport to="body">
+      <FlyingTodo
+        v-if="flight"
+        :key="flight.id"
+        :title="flight.title"
+        :labels="flight.labels"
+        :checked="flight.checked"
+        :from="flight.from"
+        :to="flight.to"
+        @done="finishFlight"
+      />
+    </Teleport>
   </main>
 </template>
 

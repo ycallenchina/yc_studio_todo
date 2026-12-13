@@ -13,6 +13,8 @@ const props = defineProps<{
   labelDragging: boolean
   /** 是否有“Add new todo”按钮正被拖拽（此时列表显示插入位置） */
   adding: boolean
+  /** 正在飞向目标页签的任务 id，它原来的位置在此期间收起 */
+  flyingId: string | null
 }>()
 
 const emit = defineEmits<{
@@ -40,8 +42,8 @@ let sortable: Sortable | null = null
 const sortableOptions: Sortable.Options = {
   animation: 150,
   ghostClass: 'dragging-ghost',
-  // 正在编辑标题的任务不参与拖拽，否则选不中文本
-  filter: '.is-editing',
+  // 正在编辑标题的任务不参与拖拽，否则选不中文本；正在飞走的任务也不能被拖
+  filter: '.is-editing, .is-leaving',
   preventOnFilter: false,
   onStart: (event) => {
     emit('drag-start', event.item.dataset.id ?? '')
@@ -129,6 +131,7 @@ function onAddDrop(event: DragEvent): void {
         :todo="todo"
         :editing="todo.id === editingId"
         :label-dragging="labelDragging"
+        :leaving="todo.id === flyingId"
         :class="{ 'insert-before': insertIndex === index, 'insert-after': insertIndex === index + 1 }"
         @toggle="emit('toggle', todo.id)"
         @save="(title) => emit('save', todo.id, title)"
