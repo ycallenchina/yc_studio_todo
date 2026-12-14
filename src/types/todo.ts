@@ -10,17 +10,22 @@
 /** 任务状态，与页签一一对应 */
 export type TodoStatus = 'todo' | 'pending' | 'completed' | 'cancelled'
 
+/** 标签可选的颜色，和 LABEL_COLORS 的顺序一一对应 */
+export type LabelColor = 'yellow' | 'green' | 'red' | 'blue' | 'purple'
+
 /** 单条任务 */
 export interface Todo {
   id: string
+  /**
+   * 标题。标签直接写在标题里，用一对 # 包住的文字就是标签，例如“整理桌面 #重要#”，
+   * 解析规则见 utils/titleTags.ts。
+   */
   title: string
   status: TodoStatus
   /** 所属分组 id，第一步界面不使用 */
   groupId: string
   /** 同一状态下的排序值，越小越靠前，第一步不使用 */
   order: number
-  /** 任务末尾的标签文字 */
-  labels: string[]
   createdAt: string
 }
 

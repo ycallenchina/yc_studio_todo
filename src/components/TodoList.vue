@@ -19,6 +19,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   toggle: [id: string]
+  /** 双击某条任务，请求进入编辑状态 */
+  edit: [id: string]
   save: [id: string, title: string]
   cancel: [id: string]
   /** 标签按钮拖到某条任务上松手，带上该任务 id */
@@ -134,6 +136,7 @@ function onAddDrop(event: DragEvent): void {
         :leaving="todo.id === flyingId"
         :class="{ 'insert-before': insertIndex === index, 'insert-after': insertIndex === index + 1 }"
         @toggle="emit('toggle', todo.id)"
+        @edit="emit('edit', todo.id)"
         @save="(title) => emit('save', todo.id, title)"
         @cancel="emit('cancel', todo.id)"
         @label-drop="emit('label-drop', todo.id)"

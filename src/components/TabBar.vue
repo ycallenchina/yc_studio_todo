@@ -108,9 +108,9 @@ function onDrop(key: TodoStatus): void {
   emit('drop', key)
 }
 
-/* ---------- 任务飞进来时的反馈 ---------- */
+/* ---------- 任务被吸进来时的反馈 ---------- */
 
-/** 刚有任务落入的页签，会短暂弹一下 */
+/** 刚有任务被吸进来的页签，会短暂亮一下 */
 const hitKey = ref<TodoStatus | null>(null)
 let hitTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -118,25 +118,26 @@ onBeforeUnmount(() => {
   clearTimeout(hitTimer)
 })
 
-/** 量出某个页签在页面上的位置，作为任务飞行的终点 */
+/** 量出某个页签在页面上的位置，作为任务吸收动画的终点 */
 function getTabRect(key: TodoStatus): DOMRect | null {
   const index = props.tabs.findIndex((tab) => tab.key === key)
   return barEl.value?.querySelectorAll<HTMLElement>('.tab')[index]?.getBoundingClientRect() ?? null
 }
 
-function bounce(key: TodoStatus): void {
+/** 页签亮一下再恢复，表示有任务被吸了进来；只改变亮度和光晕，不改变大小 */
+function flash(key: TodoStatus): void {
   hitKey.value = null
-  // 先清掉再设回去，连续落入时每次都能重新触发动画
+  // 先清掉再设回去，连续吸入时每次都能重新触发动画
   requestAnimationFrame(() => {
     hitKey.value = key
   })
   clearTimeout(hitTimer)
   hitTimer = setTimeout(() => {
     hitKey.value = null
-  }, 450)
+  }, 600)
 }
 
-defineExpose({ getTabRect, bounce })
+defineExpose({ getTabRect, flash })
 </script>
 
 <template>
@@ -226,26 +227,19 @@ defineExpose({ getTabRect, bounce })
   box-shadow: inset 0 0 0 2px var(--c-drop);
 }
 
-/* 有任务落入时弹一下，像被砸到了 */
+/* 有任务被吸进来时亮一下再恢复，只有亮度和光晕变化，大小和位置都不动 */
 .tab.is-hit {
-  animation: tab-hit 0.45s cubic-bezier(0.3, 0, 0.3, 1);
+  animation: tab-hit 0.6s ease-out;
 }
 
 @keyframes tab-hit {
   0% {
-    transform: scale(1);
-  }
-
-  35% {
-    transform: scale(1.18);
-  }
-
-  70% {
-    transform: scale(0.94);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 45%);
   }
 
   100% {
-    transform: scale(1);
+    box-shadow: inset 0 0 0 0 rgb(255 255 255 / 0%);
   }
 }
 </style>

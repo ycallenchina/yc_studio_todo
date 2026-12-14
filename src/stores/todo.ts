@@ -1,8 +1,9 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
-import type { Todo, TodoGroup, TodoStatus } from '@/types/todo'
+import type { LabelColor, Todo, TodoGroup, TodoStatus } from '@/types/todo'
 import { createId } from '@/utils/data'
+import { appendTag } from '@/utils/titleTags'
 
 /** 首次打开时预置的示例数据，可以直接在界面上修改和删除 */
 function sampleGroups(): TodoGroup[] {
@@ -14,10 +15,10 @@ function sampleGroups(): TodoGroup[] {
 
 function sampleTodos(): Todo[] {
   return [
-    { id: 'todo-1', title: '梳理待办应用的功能清单', status: 'todo', groupId: 'group-work', order: 0, labels: ['重要'], createdAt: '2026-12-12T12:00:00.000Z' },
-    { id: 'todo-2', title: '确定拖拽方案', status: 'completed', groupId: 'group-work', order: 0, labels: [], createdAt: '2026-12-12T12:10:00.000Z' },
-    { id: 'todo-3', title: '整理桌面', status: 'todo', groupId: 'group-life', order: 1, labels: [], createdAt: '2026-12-12T12:20:00.000Z' },
-    { id: 'todo-4', title: '预约体检', status: 'pending', groupId: 'group-life', order: 0, labels: [], createdAt: '2026-12-12T12:30:00.000Z' },
+    { id: 'todo-1', title: '梳理待办应用的功能清单 #重要#', status: 'todo', groupId: 'group-work', order: 0, createdAt: '2026-12-12T12:00:00.000Z' },
+    { id: 'todo-2', title: '确定拖拽方案', status: 'completed', groupId: 'group-work', order: 0, createdAt: '2026-12-12T12:10:00.000Z' },
+    { id: 'todo-3', title: '整理桌面', status: 'todo', groupId: 'group-life', order: 1, createdAt: '2026-12-12T12:20:00.000Z' },
+    { id: 'todo-4', title: '预约体检', status: 'pending', groupId: 'group-life', order: 0, createdAt: '2026-12-12T12:30:00.000Z' },
   ]
 }
 
@@ -61,7 +62,6 @@ export const useTodoStore = defineStore('todo', () => {
       status,
       groupId,
       order,
-      labels: [],
       createdAt: new Date().toISOString(),
     }
     todos.value.unshift(todo)
@@ -82,11 +82,15 @@ export const useTodoStore = defineStore('todo', () => {
     if (todo) todo.status = status
   }
 
-  /** 给任务末尾加一个标签；标签为空或任务已有同样的标签时不重复添加 */
-  function addLabel(id: string, label: string): void {
+  /**
+   * 把标签写到标题末尾（标签按钮拖到任务上时使用）。
+   * 按钮当前选了颜色时，写入的标签带上颜色标记（`#名字#y#`）。
+   * 标签为空或标题里已经有同样的标签时不重复添加。
+   */
+  function appendLabel(id: string, name: string, color?: LabelColor): void {
     const todo = todos.value.find((item) => item.id === id)
-    if (!todo || !label || todo.labels.includes(label)) return
-    todo.labels.push(label)
+    if (!todo) return
+    todo.title = appendTag(todo.title, name, color)
   }
 
   /**
@@ -127,7 +131,7 @@ export const useTodoStore = defineStore('todo', () => {
     remove,
     setStatus,
     toggleDone,
-    addLabel,
+    appendLabel,
     reorder,
     loadData,
   }

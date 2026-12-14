@@ -26,6 +26,7 @@ export function buildAppData(): AppData {
     layout: {
       activeTab: layoutStore.activeTab,
       labelText: layoutStore.labelText,
+      labelColor: layoutStore.labelColor,
     },
   }
 }

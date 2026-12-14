@@ -9,6 +9,8 @@
  * 拖动的做法：按钮走浏览器原生拖拽，任务列表区域负责显示插入位置并接收松手。
  * 它和任务排序用的 SortableJS 是两套互不相干的机制。
  */
+import { ref } from 'vue'
+
 const emit = defineEmits<{
   /** 点击按钮 */
   add: []
@@ -18,17 +20,27 @@ const emit = defineEmits<{
   'drag-end': []
 }>()
 
+const buttonEl = ref<HTMLButtonElement | null>(null)
+
 function onDragStart(event: DragEvent): void {
   // Firefox 要求必须写入数据才允许开始拖拽
   event.dataTransfer?.setData('text/plain', 'new-todo')
   if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy'
   emit('drag-start')
 }
+
+/** 量出按钮在页面上的位置，作为吸收动画的起点 */
+function getRect(): DOMRect | null {
+  return buttonEl.value?.getBoundingClientRect() ?? null
+}
+
+defineExpose({ getRect })
 </script>
 
 <template>
   <!-- 点击 = 加在最前面；按住拖动 = 加到指定位置 -->
   <button
+    ref="buttonEl"
     type="button"
     class="add-button"
     draggable="true"

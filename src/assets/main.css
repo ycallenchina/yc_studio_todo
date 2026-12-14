@@ -25,6 +25,8 @@
   --c-menu: #ffffff;
   /* 拖拽时的放置目标 */
   --c-drop: #ffe66d;
+  /* 任务拖到垃圾桶区域时的悬停色 */
+  --c-delete-hover: rgb(242 160 171 / 50%);
 
   --text-on-dark: #ffffff;
   --text-on-light: #1d2433;

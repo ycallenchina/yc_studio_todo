@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import type { Todo } from '@/types/todo'
+import TitleText from '@/components/TitleText.vue'
 
 const props = defineProps<{
   todo: Todo
@@ -16,6 +17,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** 勾选框被点击。等钩子的动画播完后才发出，由页面接手后面的飞入动画 */
   toggle: []
+  /** 双击任务，请求进入编辑状态 */
+  edit: []
   /** 结束编辑并提交标题 */
   save: [title: string]
   /** 结束编辑并放弃修改 */
@@ -78,6 +81,14 @@ async function onCheck(): Promise<void> {
 }
 
 /* ---------- 编辑标题 ---------- */
+
+/** 双击任务进入编辑状态；正在编辑或正在飞走的任务不响应 */
+function onDoubleClick(): void {
+  if (props.editing || props.leaving) return
+  // 双击会选中一个词，进入编辑前先清掉选区，否则输入框里的文字会被选中状态干扰
+  window.getSelection()?.removeAllRanges()
+  emit('edit')
+}
 
 const draft = ref('')
 const inputEl = ref<HTMLInputElement | null>(null)
@@ -165,6 +176,7 @@ watch(() => props.leaving, async (leaving) => {
     }"
     :style="leaveStyle"
     :data-id="todo.id"
+    @dblclick="onDoubleClick"
     @dragover="onDragOver"
     @dragleave="onDragLeave"
     @drop="onDrop"
@@ -178,11 +190,13 @@ watch(() => props.leaving, async (leaving) => {
       :aria-label="checked ? 'Mark as not completed' : 'Mark as completed'"
       :disabled="editing || leaving"
       @click.stop="onCheck"
+      @dblclick.stop
     >
       <svg class="check" viewBox="0 0 12 10" aria-hidden="true">
         <path class="check-path" d="M1.5 5.2 L4.3 8 L10.5 1.6" pathLength="1" />
       </svg>
     </button>
+    <!-- 编辑时显示带 # 的原文，保存后由 TitleText 把 #标签# 显示成标签样式 -->
     <input
       v-if="editing"
       ref="inputEl"
@@ -194,10 +208,7 @@ watch(() => props.leaving, async (leaving) => {
       @keydown.esc.prevent="cancel"
       @blur="submit"
     >
-    <template v-else>
-      <span class="title" :class="{ done: checked }">{{ todo.title }}</span>
-      <span v-for="label in todo.labels" :key="label" class="tag">{{ label }}</span>
-    </template>
+    <TitleText v-else :title="todo.title" :done="checked" />
   </li>
 </template>
 
@@ -326,18 +337,5 @@ watch(() => props.leaving, async (leaving) => {
   border: 1px solid #888;
   border-radius: 4px;
   cursor: text;
-}
-
-.title.done {
-  color: #6b7686;
-  text-decoration: line-through;
-}
-
-.tag {
-  padding: 1px 8px;
-  border-radius: 10px;
-  background: var(--c-tag);
-  color: var(--text-on-light);
-  font-size: 12px;
 }
 </style>
