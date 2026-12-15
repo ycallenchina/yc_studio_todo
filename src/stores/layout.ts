@@ -14,8 +14,8 @@ import type { LabelColor, TodoStatus } from '@/types/todo'
 export const useLayoutStore = defineStore('layout', () => {
   const activeTab = ref<TodoStatus>('todo')
   const labelText = ref<string>(DEFAULT_LABEL_TEXT)
-  /** 标签按钮的颜色：拖拽时它决定写入标题的颜色标记；null 表示没选过，写不带标记的标签 */
-  const labelColor = ref<LabelColor | null>(null)
+  /** 标签按钮的颜色：拖拽时它决定写入标题的颜色标记；应用启动时默认为绿色 */
+  const labelColor = ref<LabelColor>('green')
 
   /** 用存过的或导入的设置覆盖当前设置（数据必须已经过 normalizeAppData 校验） */
   function loadData(layout: LayoutState): void {

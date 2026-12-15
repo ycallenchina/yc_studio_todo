@@ -58,7 +58,7 @@ defineExpose({ getRect })
   border: none;
   border-radius: 6px;
   background: var(--c-button);
-  color: var(--text-on-light);
+  color: var(--text-on-dark);
   font: inherit;
   cursor: grab;
 }

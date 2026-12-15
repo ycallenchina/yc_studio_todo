@@ -84,10 +84,10 @@ function normalizeLayout(value: unknown): LayoutState {
   return {
     activeTab: isStatus(source.activeTab) ? source.activeTab : 'todo',
     labelText: text(source.labelText, DEFAULT_LABEL_TEXT),
-    // 旧数据没有这个字段，补成 null（没选过颜色）
+    // 旧数据没有这个字段时，按用户定的默认值为绿色
     labelColor: colorKeys.includes(source.labelColor as LabelColor)
       ? (source.labelColor as LabelColor)
-      : null,
+      : 'green',
   }
 }
 

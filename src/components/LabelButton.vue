@@ -151,15 +151,16 @@ function onDragStart(event: DragEvent): void {
       @dragstart="onDragStart"
       @dragend="emit('drag-end')"
     >
-      <svg class="label-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path
-          d="M11.3 1.7a1.2 1.2 0 0 1 1.7 0l1.3 1.3a1.2 1.2 0 0 1 0 1.7l-8.6 8.6-3.2.9.9-3.2 8.6-8.6Z"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.3"
-          stroke-linejoin="round"
-        />
-      </svg>
+    <svg class="label-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M2 2h5.586a1 1 0 0 1 .707.293l6.414 6.414a1 1 0 0 1 0 1.414l-5.586 5.586a1 1 0 0 1-1.414 0L2.293 9.293A1 1 0 0 1 2 8.586V3a1 1 0 0 1 1-1Z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.3"
+        stroke-linejoin="round"
+      />
+      <circle cx="5" cy="5" r="1.5" fill="currentColor" />
+    </svg>
       <span class="label-text">{{ text }}</span>
     </button>
   </div>
@@ -232,7 +233,7 @@ function onDragStart(event: DragEvent): void {
   padding: 6px 12px;
   border: none;
   border-radius: 6px;
-  color: var(--text-on-light);
+  color: var(--text-on-dark);
   font: inherit;
 }
 
@@ -242,7 +243,7 @@ function onDragStart(event: DragEvent): void {
 
 .label-editor {
   width: 140px;
-  background: #ffffff;
+  background: #ffffff00;
   cursor: text;
 }
 </style>

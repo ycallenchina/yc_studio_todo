@@ -51,8 +51,21 @@ const sortableOptions: Sortable.Options = {
     emit('drag-start', event.item.dataset.id ?? '')
   },
   onEnd: (event) => {
+    // 坑：拖拽过程中 SortableJS 已经把 DOM 顺序改了，Vue 并不知道。
+    // 列表内容多的时候，带着这份错位的 DOM 让 Vue 打补丁，元素会被挪到错误的位置，
+    // 列表顶部就会空出一行。先把被拖的元素放回拖拽前的位置，让 DOM 和数据重新一致，
+    // 再发 reorder 让数据变化驱动 Vue 自己去重排，顺序就不会乱。
+    const list = listEl.value
+    const oldIndex = event.oldIndex ?? -1
+    const item = event.item
+    if (list && oldIndex >= 0 && oldIndex !== (event.newIndex ?? -1)) {
+      const reference = list.children[oldIndex] ?? null
+      if (reference && reference !== item) {
+        list.insertBefore(item, reference)
+      }
+    }
     emit('drag-end')
-    emit('reorder', event.oldIndex ?? -1, event.newIndex ?? -1)
+    emit('reorder', oldIndex, event.newIndex ?? -1)
   },
 }
 

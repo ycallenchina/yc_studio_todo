@@ -39,16 +39,26 @@ function tagColor(color?: string): string {
 </template>
 
 <style scoped>
+.title {
+  /* 坑：任务项是 flex-wrap 容器，这里不设 flex: 1 的话，标题按“整段文字的最宽宽度”参与换行计算，
+     内容一长整个标题就会被排到下一行，第一行只剩勾选框。flex: 1 1 0% 让它从 0 开始参与分配，
+     永远和勾选框同处一行，文字长了在原地换行。min-width: 0 允许它压到比文字最宽处更窄。 */
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
 .title.done {
-  color: #6b7686;
+  /* 已完成的文字保持白色，只用删除线区分 */
   text-decoration: line-through;
+  color: var(--text-on-gray);
 }
 
 .tag {
   padding: 1px 8px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--c-tag);
-  color: var(--text-on-light);
+  color: var(--text-on-dark);
   font-size: 12px;
+  font-weight: 600;
 }
 </style>

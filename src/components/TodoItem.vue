@@ -221,7 +221,9 @@ watch(() => props.leaving, async (leaving) => {
   min-height: 40px;
   padding: 8px 12px;
   border-radius: 6px;
-  background: var(--c-item);
+  /* 平时全透明；拖拽时的框体色由全局 .dragging-ghost 提供 */
+  background: transparent;
+  color: var(--text-on-dark);
   cursor: pointer;
 }
 
@@ -249,7 +251,7 @@ watch(() => props.leaving, async (leaving) => {
   height: 20px;
   padding: 0;
   border: 1px solid rgb(255 255 255 / 38%);
-  border-radius: 6px;
+  border-radius: 4px;
   /* 未完成：半透明玻璃 */
   background: rgb(255 255 255 / 13%);
   box-shadow:
@@ -287,14 +289,14 @@ watch(() => props.leaving, async (leaving) => {
 /* 已完成：绿色底 */
 .checkbox.is-checked {
   border-color: rgb(0 0 0 / 10%);
-  background: #3dba73;
+  background: #8DD19E;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 28%),
     0 1px 4px rgb(0 0 0 / 18%);
 }
 
 .checkbox.is-checked:active {
-  background: #36a868;
+  background: #36a8671a;
 }
 
 .check {
@@ -306,8 +308,10 @@ watch(() => props.leaving, async (leaving) => {
 
 /* 灰色钩子：用虚线长度控制，偏移量为 1 时完全隐藏，为 0 时完整画出 */
 .check-path {
+  transform-origin: center;
+  transform: scale(0.8);
   fill: none;
-  stroke: #cfd6d2;
+  stroke: #2d2d2db8;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -332,10 +336,17 @@ watch(() => props.leaving, async (leaving) => {
   min-width: 120px;
   padding: 4px 8px;
   font: inherit;
-  color: inherit;
-  background: #ffffff;
-  border: 1px solid #888;
+  /* 编辑框体：和页签栏一致的半透明玻璃 */
+  color: var(--text-on-dark);
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 4px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   cursor: text;
+}
+
+.editor::placeholder {
+  color: rgb(255 255 255 / 45%);
 }
 </style>

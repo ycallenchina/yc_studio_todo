@@ -177,7 +177,7 @@ defineExpose({ getTabRect, flash })
   gap: 4px;
   padding: 6px;
   border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 999px;
+  border-radius: 10px;
   background: rgb(255 255 255 / 6%);
   font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace;
 }

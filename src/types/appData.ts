@@ -20,8 +20,8 @@ export interface LayoutState {
   activeTab: TodoStatus
   /** 标签按钮上的文字 */
   labelText: string
-  /** 标签按钮当前的颜色；拖拽时它决定写入标题的颜色标记，没选过为 null */
-  labelColor: LabelColor | null
+  /** 标签按钮当前的颜色；应用启动时默认为绿色，拖拽时它决定写入标题的颜色标记 */
+  labelColor: LabelColor
 }
 
 export interface AppData {

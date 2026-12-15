@@ -16,7 +16,7 @@
   /* 单条任务 */
   --c-item: #cdd6e3;
   /* 按钮：新增、标签、页签、齿轮 */
-  --c-button: #f2b134;
+  --c-button: #0d230911;
   /* 当前选中的页签 */
   --c-active: #e56b6f;
   /* 标签 */
@@ -30,6 +30,7 @@
 
   --text-on-dark: #ffffff;
   --text-on-light: #1d2433;
+  --text-on-gray: #cbc9c9;
 }
 
 *,
@@ -49,7 +50,12 @@ body {
   font-size: 15px;
 }
 
-/* SortableJS 拖拽时给原位置占位元素加的类 */
+/*
+ * SortableJS 拖拽时加在被拖任务上的类。
+ *
+ * 任务平时全透明；拖拽时（跟手的拖影和列表里的落点都是同一个元素）才显示
+ * 50% 透明度的任务框体色。用 color-mix 从 --c-item 派生，换 --c-item 时自动跟上。
+ */
 .dragging-ghost {
-  opacity: 0.35;
+  background: color-mix(in srgb, var(--c-item) 50%, transparent);
 }
