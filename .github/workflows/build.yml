@@ -1,0 +1,40 @@
+name: Build Tauri
+
+# 每次推送到 main 自动构建；也可以在 Actions 页面手动触发
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-tauri:
+    runs-on: windows-latest
+    permissions:
+      # 允许 tauri-action 创建 Release 并挂安装包
+      contents: write
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 缓存 Rust 编译产物
+        uses: Swatinem/rust-cache@v2
+
+      - name: 构建并发布到 Release（草稿）
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'YC Studio TODO v__VERSION__'
+          releaseBody: '本次版本的桌面安装包（构建于 GitHub Actions）。'
+          releaseDraft: true
+          prerelease: false
