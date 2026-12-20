@@ -12,6 +12,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "pinia": "^4.1.0",
     "sortablejs": "^1.15.7",
     "vue": "^3.5.47"

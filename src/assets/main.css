@@ -53,6 +53,14 @@ body {
 }
 
 /*
+ * 桌面应用（Tauri）里窗口是透明的、框体圆角外要透出真正的桌面，
+ * 所以 body 背景必须透明；浏览器阶段保留 --c-desktop 的假桌面底色。
+ */
+body.is-tauri {
+  background: transparent;
+}
+
+/*
  * SortableJS 拖拽时加在被拖任务上的类。
  *
  * 任务平时全透明；拖拽时（跟手的拖影和列表里的落点都是同一个元素）才显示

@@ -359,4 +359,13 @@ function finishFlight(): void {
   background: var(--c-frame);
   border-radius: 36px;
 }
+
+/*
+ * 桌面应用（Tauri）里窗口就是框体本身：去掉浏览器用的呼吸边，正好铺满窗口，
+ * 圆角外的四个小角由透明窗口透出真正的桌面。
+ */
+body.is-tauri .todo-page {
+  width: min(370px, 100vw);
+  height: min(700px, 100dvh);
+}
 </style>
