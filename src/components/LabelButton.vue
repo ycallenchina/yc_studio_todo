@@ -239,6 +239,8 @@ function onDragStart(event: DragEvent): void {
 
 .label-handle {
   cursor: grab;
+  color: var(--c-frame);
+  font-weight: 600;
 }
 
 .label-editor {

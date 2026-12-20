@@ -15,6 +15,8 @@ const props = defineProps<{
   adding: boolean
   /** 正在飞向目标页签的任务 id，它原来的位置在此期间收起 */
   flyingId: string | null
+  /** 标签刚落到某条任务上，驱动“接住”下沉动画和标签弹出动画 */
+  labelFlash: { id: string; tag: string; added: boolean; nonce: number } | null
 }>()
 
 const emit = defineEmits<{
@@ -147,6 +149,7 @@ function onAddDrop(event: DragEvent): void {
         :editing="todo.id === editingId"
         :label-dragging="labelDragging"
         :leaving="todo.id === flyingId"
+        :label-flash="labelFlash"
         :class="{ 'insert-before': insertIndex === index, 'insert-after': insertIndex === index + 1 }"
         @toggle="emit('toggle', todo.id)"
         @edit="emit('edit', todo.id)"

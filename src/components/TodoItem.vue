@@ -12,6 +12,8 @@ const props = defineProps<{
   labelDragging: boolean
   /** 这条任务正飞向目标页签（勾选动画的第二段），原位置在此期间收起 */
   leaving: boolean
+  /** 标签刚落到这条任务上，驱动“接住”下沉动画和标签弹出动画 */
+  labelFlash: { id: string; tag: string; added: boolean; nonce: number } | null
 }>()
 
 const emit = defineEmits<{
@@ -91,9 +93,22 @@ function onDoubleClick(): void {
 }
 
 const draft = ref('')
-const inputEl = ref<HTMLInputElement | null>(null)
+const inputEl = ref<HTMLTextAreaElement | null>(null)
 // 防止回车提交后，输入框失焦又触发一次提交
 let finished = false
+
+/**
+ * 让编辑框的高度自动等于内容的高度。
+ *
+ * textarea 不会自己变高，所以每次内容变化都：先把高度重置为 auto（拿到真实的
+ * 内容高度 scrollHeight），再按它定高。删字时同样处理，高度才会缩回去。
+ */
+function resizeEditor(): void {
+  const el = inputEl.value
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
+}
 
 // 进入编辑状态时填入当前标题并聚焦（输入框是 v-if 渲染的，要等下一帧才能拿到）
 watch(() => props.editing, async (editing) => {
@@ -101,8 +116,14 @@ watch(() => props.editing, async (editing) => {
   draft.value = props.todo.title
   finished = false
   await nextTick()
+  resizeEditor()
   inputEl.value?.focus()
 }, { immediate: true })
+
+// 内容一变就调高度；nextTick 等 DOM 更新完才能量到新的 scrollHeight
+watch(draft, () => {
+  void nextTick(resizeEditor)
+})
 
 function submit(): void {
   if (finished) return
@@ -172,6 +193,7 @@ watch(() => props.leaving, async (leaving) => {
     :class="{
       'is-editing': editing,
       'is-leaving': leaving,
+      'is-received': labelFlash?.id === todo.id,
       'drop-target': labelOver,
     }"
     :style="leaveStyle"
@@ -196,19 +218,25 @@ watch(() => props.leaving, async (leaving) => {
         <path class="check-path" d="M1.5 5.2 L4.3 8 L10.5 1.6" pathLength="1" />
       </svg>
     </button>
-    <!-- 编辑时显示带 # 的原文，保存后由 TitleText 把 #标签# 显示成标签样式 -->
-    <input
+    <!-- 编辑时显示带 # 的原文，保存后由 TitleText 把 #标签# 显示成标签样式。
+         用 textarea 而不是 input：内容长时自动换行，配合 resizeEditor 高度自动跟随 -->
+    <textarea
       v-if="editing"
       ref="inputEl"
       v-model="draft"
       class="editor"
-      type="text"
+      rows="1"
       placeholder="Type a task and press Enter"
       @keydown.enter.prevent="submit"
       @keydown.esc.prevent="cancel"
       @blur="submit"
-    >
-    <TitleText v-else :title="todo.title" :done="checked" />
+    ></textarea>
+    <TitleText
+      v-else
+      :title="todo.title"
+      :done="checked"
+      :pop-tag="labelFlash?.id === todo.id && labelFlash.added ? labelFlash.tag : null"
+    />
   </li>
 </template>
 
@@ -229,6 +257,25 @@ watch(() => props.leaving, async (leaving) => {
 
 .todo-item.drop-target {
   background: var(--c-drop);
+}
+
+/* 标签落到这条任务上：往下沉一小段再回弹，像接住了东西 */
+.todo-item.is-received {
+  animation: item-received 0.4s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes item-received {
+  0% {
+    transform: translateY(0);
+  }
+
+  35% {
+    transform: translateY(5px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
 }
 
 /* 飞走期间：原位置收起，给飞出去的那一份让位 */
@@ -334,8 +381,12 @@ watch(() => props.leaving, async (leaving) => {
 .editor {
   flex: 1;
   min-width: 120px;
+  display: block;
   padding: 4px 8px;
   font: inherit;
+  /* 高度由 resizeEditor 按内容自动调整，这里禁止手动拉伸、隐藏滚动条 */
+  resize: none;
+  overflow: hidden;
   /* 编辑框体：和页签栏一致的半透明玻璃 */
   color: var(--text-on-dark);
   background: rgb(255 255 255 / 10%);

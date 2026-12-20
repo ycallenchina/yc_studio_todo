@@ -14,8 +14,11 @@ const props = withDefaults(defineProps<{
   title: string
   /** 是否显示成已完成（变灰并加删除线） */
   done?: boolean
+  /** 刚落到这条任务上的标签文字，对应的标签块播放弹出动画 */
+  popTag?: string | null
 }>(), {
   done: false,
+  popTag: null,
 })
 
 const parts = computed(() => parseTitle(props.title))
@@ -31,6 +34,7 @@ function tagColor(color?: string): string {
       <span
         v-if="part.type === 'tag'"
         class="tag"
+        :class="{ 'tag-pop': props.popTag === part.value }"
         :style="{ background: tagColor(part.color) }"
       >{{ part.value }}</span>
       <template v-else>{{ part.value }}</template>
@@ -54,11 +58,28 @@ function tagColor(color?: string): string {
 }
 
 .tag {
-  padding: 1px 8px;
+  padding: 1px 6px;
   border-radius: 6px;
   background: var(--c-tag);
-  color: var(--text-on-dark);
-  font-size: 12px;
+  color: var(--c-frame);
+  font-size: 13px;
   font-weight: 600;
+}
+
+/* 标签刚落上来：从缩小淡入弹到正常大小，和任务项的下沉动画同时开始 */
+.tag-pop {
+  animation: tag-pop 0.4s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes tag-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 </style>

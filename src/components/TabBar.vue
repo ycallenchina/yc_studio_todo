@@ -185,8 +185,8 @@ defineExpose({ getTabRect, flash })
 /* 选中的页签才有的框体：切换时只平移，不平移出页签栏 */
 .tab-indicator {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 4px;
+  bottom: 4px;
   left: 0;
   border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 10px;
@@ -210,7 +210,7 @@ defineExpose({ getTabRect, flash })
   border: none;
   border-radius: 10px;
   background: transparent;
-  color: #c9ced8;
+  color: #cfd8c9;
   font: inherit;
   font-size: 14px;
   white-space: nowrap;

@@ -6,13 +6,15 @@
  */
 :root {
   /* 主框体以外的桌面背景 */
-  --c-desktop: #dfe3ea;
+  --c-desktop: #eae4df;
   /* 主框体 */
-  --c-frame: #3f4658;
+  --c-frame: #32313F;
+  /* 标题框颜色 */
+  --c-title-frame: #4b79c900;
   /* 栏目：标题、页签栏、底部栏 */
-  --c-section: #8a96ab;
+  --c-section: rgb(255 255 255 / 6%);
   /* 任务列表区域 */
-  --c-list: #5c6679;
+  --c-list: #5c667900;
   /* 单条任务 */
   --c-item: #cdd6e3;
   /* 按钮：新增、标签、页签、齿轮 */
@@ -28,9 +30,9 @@
   /* 任务拖到垃圾桶区域时的悬停色 */
   --c-delete-hover: rgb(242 160 171 / 50%);
 
-  --text-on-dark: #ffffff;
+  --text-on-dark: #e4e4e4;
   --text-on-light: #1d2433;
-  --text-on-gray: #cbc9c9;
+  --text-on-gray: #b9b9b9;
 }
 
 *,

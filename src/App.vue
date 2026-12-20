@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
 import AddNewButton from '@/components/AddNewButton.vue'
 import DeleteBox from '@/components/DeleteBox.vue'
@@ -29,10 +29,8 @@ const editingId = ref<string | null>(null)
 /** 正在被拖拽的任务 id */
 const draggingId = ref<string | null>(null)
 
-/** 拖拽时可以放置任务的页签：Completed 只能通过勾选进入 */
-const DROPPABLE_TABS: readonly TodoStatus[] = TABS
-  .map((tab) => tab.key)
-  .filter((key) => key !== 'completed')
+/** 拖拽时可以放置任务的页签：四个都能放，拖进 Completed 就是完成状态 */
+const DROPPABLE_TABS: readonly TodoStatus[] = TABS.map((tab) => tab.key)
 
 const visibleTodos = computed(() => todoStore.todosByStatus(layoutStore.activeTab))
 
@@ -47,6 +45,8 @@ function dropOnTab(key: TodoStatus): void {
   beginFlight({
     action: { kind: 'status', id, target: key },
     variant: 'todo',
+    // 拖进 Completed 就是完成状态，飞行途中勾选框就画好钩子
+    checked: key === 'completed',
     title: todo.title,
     from: itemRect(id),
     to: tabRect(key),
@@ -56,9 +56,39 @@ function dropOnTab(key: TodoStatus): void {
 /** 标签按钮是否正被拖拽 */
 const labelDragging = ref(false)
 
+/** 标签落上任务后的短暂标记，驱动“接住”下沉动画和标签弹出动画 */
+interface LabelFlash {
+  id: string
+  /** 落上去的标签文字 */
+  tag: string
+  /** 这次是否真的新增了标签（任务里已有同样标签时不新增，就不播标签弹出） */
+  added: boolean
+  /** 递增序号，连续拖放时让动画重新触发 */
+  nonce: number
+}
+
+const labelFlash = ref<LabelFlash | null>(null)
+let labelFlashTimer: ReturnType<typeof setTimeout> | undefined
+let labelFlashNonce = 0
+
 /** 标签按钮拖到某条任务上松手：把按钮上的文字写成 #标签# 接到标题末尾；按钮选了颜色时带上颜色标记 */
-function addLabel(id: string): void {
+async function addLabel(id: string): Promise<void> {
+  const todo = todoStore.todos.find((item) => item.id === id)
+  const before = todo?.title
   todoStore.appendLabel(id, layoutStore.labelText, layoutStore.labelColor ?? undefined)
+  // 先清掉再设回，连续拖放到同一条任务时动画才能重新触发
+  labelFlash.value = null
+  await nextTick()
+  labelFlash.value = {
+    id,
+    tag: layoutStore.labelText,
+    added: todo !== undefined && todo.title !== before,
+    nonce: ++labelFlashNonce,
+  }
+  clearTimeout(labelFlashTimer)
+  labelFlashTimer = setTimeout(() => {
+    labelFlash.value = null
+  }, 700)
 }
 
 /** 点击 Add new：在当前列表最前面新建空白任务并进入编辑状态 */
@@ -246,7 +276,7 @@ function finishFlight(): void {
 
 <template>
   <main class="todo-page">
-    <ListTitle title="[GLASS TODO]">
+    <ListTitle title="[YC Studio" accent=" TODO]">
       <DeleteBox
         ref="deleteBoxRef"
         :dragging="draggingId !== null"
@@ -274,6 +304,7 @@ function finishFlight(): void {
       :label-dragging="labelDragging"
       :adding="adding"
       :flying-id="flight ? flight.id : null"
+      :label-flash="labelFlash"
       @label-drop="addLabel"
       @insert-at="insertNew"
     />
@@ -319,5 +350,6 @@ function finishFlight(): void {
   margin: auto;
   padding: 16px;
   background: var(--c-frame);
+  border-radius: 36px;
 }
 </style>
