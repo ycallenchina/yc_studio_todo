@@ -9,6 +9,7 @@ import FooterBar from '@/components/FooterBar.vue'
 import LabelButton from '@/components/LabelButton.vue'
 import ListTitle from '@/components/ListTitle.vue'
 import SettingsMenu from '@/components/SettingsMenu.vue'
+import SleepOverlay from '@/components/SleepOverlay.vue'
 import TabBar from '@/components/TabBar.vue'
 import TodoList from '@/components/TodoList.vue'
 import type { LabelColor, TodoStatus } from '@/types/todo'
@@ -336,6 +337,8 @@ function finishFlight(): void {
         @done="finishFlight"
       />
     </Teleport>
+    <!-- 窗口失焦时整页变暗的休眠遮罩 -->
+    <SleepOverlay />
   </main>
 </template>
 
@@ -345,8 +348,12 @@ function finishFlight(): void {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: 413px;
-  height: 917px;
+  /* 目标 370×700：屏幕够大时用目标值，装不下时收缩到留出呼吸边的屏幕大小（高度自适应，但不低于 600——
+     低于下限时页面出滚动条，比内容挤成一团强） */
+  width: min(370px, calc(100vw - 16px));
+  height: min(700px, calc(100vh - 16px));
+  height: min(700px, calc(100dvh - 16px));
+  min-height: 600px;
   margin: auto;
   padding: 16px;
   background: var(--c-frame);
