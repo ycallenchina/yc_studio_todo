@@ -62,11 +62,11 @@ async function confirmClose(): Promise<void> {
 </template>
 
 <style scoped>
-/* 浏览器里隐藏（属性 v-if 已经保证），桌面上吸在标题栏左缘 */
+/* 桌面上吸在标题栏右缘（垃圾桶在左，窗口按钮在右，符合 Windows 习惯） */
 .window-controls {
   position: absolute;
   top: 50%;
-  left: 6px;
+  right: 6px;
   display: flex;
   gap: 4px;
   transform: translateY(-50%);

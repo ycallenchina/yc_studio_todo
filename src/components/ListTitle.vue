@@ -115,11 +115,11 @@ body.is-sleeping .glow-char {
   animation: none;
 }
 
-/* 右侧三分之一：整个高度都交给插槽里的放置目标 */
+/* 左侧三分之一：整个高度都交给插槽里的放置目标（垃圾桶在左，窗口按钮在右） */
 .title-side {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
   display: flex;
   width: 33.333%;

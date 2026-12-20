@@ -15,13 +15,12 @@
         "title": "[YC Studio TODO]",
         "width": 370,
         "height": 700,
-        "minWidth": 370,
-        "minHeight": 600,
-        "resizable": true,
+        "resizable": false,
         "fullscreen": false,
         "dragDropEnabled": false,
         "decorations": false,
-        "transparent": true
+        "transparent": true,
+        "shadow": false
       }
     ],
     "security": {

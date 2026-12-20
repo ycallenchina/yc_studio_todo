@@ -276,7 +276,7 @@ function finishFlight(): void {
 </script>
 
 <template>
-  <main class="todo-page">
+  <main class="todo-page" data-tauri-drag-region>
     <ListTitle title="[YC Studio" accent=" TODO]">
       <DeleteBox
         ref="deleteBoxRef"

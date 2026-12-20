@@ -59,6 +59,7 @@ defineExpose({ getRect })
     class="delete-box"
     :class="{ over }"
     title="Drag a todo here to delete it"
+    data-tauri-drag-region
     @dragover="onDragOver"
     @dragleave="onDragLeave"
     @drop="onDrop"
@@ -68,15 +69,15 @@ defineExpose({ getRect })
 </template>
 
 <style scoped>
-/* 占满标题栏右侧三分之一；背景无边框，任务悬停时才显示淡粉色 */
+/* 占满标题栏左侧三分之一；背景无边框，任务悬停时才显示淡粉色 */
 .delete-box {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   height: 100%;
-  border-top-right-radius: 8px;
-  border-bottom-right-radius: 8px;
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
   background: transparent;
   font-size: 16px;
   line-height: 1;
