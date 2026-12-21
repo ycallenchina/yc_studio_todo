@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "YC Studio TODO",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "com.ycstudio.todo",
   "build": {
     "frontendDist": "../dist",
@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "[YC Studio TODO]",
-        "width": 400,
-        "height": 750,
+        "width": 370,
+        "height": 700,
         "resizable": false,
         "fullscreen": false,
         "dragDropEnabled": false,
