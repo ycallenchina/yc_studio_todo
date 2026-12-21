@@ -169,6 +169,8 @@ function onDragStart(event: DragEvent): void {
 <style scoped>
 .label-button {
   flex: none;
+  /* 按钮和改名输入框共用同一个固定宽度，不随内容伸缩；想调宽窄改这一个值 */
+  --label-width: 96px;
 }
 
 /* 改名行：色块在输入框左边 */
@@ -230,6 +232,7 @@ function onDragStart(event: DragEvent): void {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  width: var(--label-width);
   padding: 6px 12px;
   border: none;
   border-radius: 6px;
@@ -241,10 +244,17 @@ function onDragStart(event: DragEvent): void {
   cursor: grab;
   color: var(--c-frame);
   font-weight: 600;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.label-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .label-editor {
-  width: 140px;
   background: #ffffff00;
   cursor: text;
 }

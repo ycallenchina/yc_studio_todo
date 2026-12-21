@@ -30,6 +30,11 @@
   /* 任务拖到垃圾桶区域时的悬停色 */
   --c-delete-hover: rgb(242 160 171 / 50%);
 
+  /* 主框体的尺寸与圆角（App.vue 的框体和 SleepOverlay 遮罩都引用，改这里全局跟上） */
+  --frame-width: 400px;
+  --frame-height: 750px;
+  --frame-radius: 36px;
+
   --text-on-dark: #e4e4e4;
   --text-on-light: #1d2433;
   --text-on-gray: #b9b9b9;

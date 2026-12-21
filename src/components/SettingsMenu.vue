@@ -7,6 +7,9 @@ import { downloadAppData, parseBackupFile } from '@/utils/backup'
 
 /**
  * 右下角的设置入口：点击齿轮弹出菜单，提供备份的导入和导出。
+ *
+ * 坑：不要用 window.confirm / alert——Tauri 里它们是系统级置顶弹窗，
+ * 尺寸不受主窗口约束。所有确认和提示都用页内弹层（.import-dialog）。
  */
 
 const rootEl = ref<HTMLElement | null>(null)
@@ -15,6 +18,9 @@ const open = ref(false)
 /** 操作结果提示，显示几秒后自动消失 */
 const notice = ref('')
 let noticeTimer: number | undefined
+
+/** 待确认的导入数据：有值时显示确认弹层，确认后才真正覆盖数据 */
+const pendingImport = ref<{ data: AppData } | null>(null)
 
 function clearNotice(): void {
   window.clearTimeout(noticeTimer)
@@ -42,7 +48,13 @@ function onDocumentClick(event: MouseEvent): void {
 }
 
 function onDocumentKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && open.value) close()
+  if (event.key !== 'Escape') return
+  // 确认弹层优先：Esc 先关弹层，再关菜单
+  if (pendingImport.value) {
+    cancelImport()
+    return
+  }
+  if (open.value) close()
 }
 
 onMounted(() => {
@@ -58,7 +70,7 @@ onBeforeUnmount(() => {
 
 function onExport(): void {
   const name = downloadAppData(buildAppData())
-  showNotice(`Exported ${name}`)
+  showNotice(`已导出：${name}`)
 }
 
 /** 打开文件选择框；选了文件后由 onChangeFile 处理 */
@@ -77,16 +89,26 @@ async function onChangeFile(event: Event): Promise<void> {
   try {
     data = await parseBackupFile(file)
   } catch (err) {
-    showNotice(err instanceof Error ? err.message : 'Import failed')
+    showNotice(err instanceof Error ? err.message : '导入失败')
     return
   }
 
-  // 导入会覆盖当前全部数据，先让用户确认
-  if (!window.confirm('Importing will replace all current tasks. Continue?')) return
+  // 导入会覆盖当前全部数据，先弹页内确认层
+  close()
+  pendingImport.value = { data }
+}
 
+function cancelImport(): void {
+  pendingImport.value = null
+}
+
+async function confirmImport(): Promise<void> {
+  const data = pendingImport.value?.data
+  if (!data) return
+  pendingImport.value = null
   applyAppData(data)
   await saveAppData()
-  showNotice(`Imported ${data.todos.length} tasks`)
+  showNotice(`导入成功：${data.todos.length} 条任务`)
 }
 </script>
 
@@ -94,21 +116,32 @@ async function onChangeFile(event: Event): Promise<void> {
   <div ref="rootEl" class="settings">
     <ul v-if="open" class="settings-menu">
       <li>
-        <button type="button" class="settings-item" @click="startImport">Import JSON</button>
+        <button type="button" class="settings-item" @click="startImport">导入 JSON</button>
       </li>
       <li>
-        <button type="button" class="settings-item" @click="onExport">Export JSON</button>
+        <button type="button" class="settings-item" @click="onExport">导出 JSON</button>
       </li>
       <li v-if="notice" class="settings-notice">{{ notice }}</li>
     </ul>
     <button
       type="button"
       class="settings-gear"
-      title="Settings"
-      aria-label="Settings"
+      title="设置"
+      aria-label="设置"
       @click="toggle"
     >⚙️</button>
     <input ref="fileEl" class="settings-file" type="file" accept=".json,application/json" @change="onChangeFile">
+
+    <!-- 导入确认弹层：居中主框体，页内玻璃卡片，Esc 取消 -->
+    <div v-if="pendingImport" class="import-dialog">
+      <div class="import-card">
+        <p class="import-text">导入将覆盖当前全部任务和设置，确定继续吗？</p>
+        <div class="import-actions">
+          <button type="button" class="import-btn" @click="cancelImport">取消</button>
+          <button type="button" class="import-btn import-yes" @click="confirmImport">导入</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -172,5 +205,62 @@ async function onChangeFile(event: Event): Promise<void> {
 /* 隐藏的文件选择框，只由“导入”按钮触发 */
 .settings-file {
   display: none;
+}
+
+/* ---------- 导入确认弹层 ---------- */
+
+/* 盖住整个窗口并居中：Tauri 里窗口就是主框体，等于居中主框体 */
+.import-dialog {
+  position: fixed;
+  inset: 0;
+  /* 关闭确认弹层是 3000，这里同级 */
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 40%);
+}
+
+.import-card {
+  min-width: 240px;
+  max-width: 320px;
+  padding: 16px 18px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: var(--c-frame);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 40%);
+}
+
+.import-text {
+  margin: 0 0 14px;
+  color: var(--text-on-dark);
+  font-size: 14px;
+  text-align: center;
+}
+
+.import-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.import-btn {
+  min-width: 72px;
+  padding: 5px 12px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 10%);
+  color: var(--text-on-dark);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.import-btn:hover {
+  background: rgb(255 255 255 / 22%);
+}
+
+.import-yes:hover {
+  background: rgb(126 226 168 / 45%);
 }
 </style>

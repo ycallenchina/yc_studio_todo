@@ -48,13 +48,13 @@ defineExpose({ getRect })
     @click="emit('add')"
     @dragstart="onDragStart"
     @dragend="emit('drag-end')"
-  >Add new todo</button>
+  >New To-do</button>
 </template>
 
 <style scoped>
 .add-button {
   flex: none;
-  padding: 6px 14px;
+  padding: 6px 24px;
   border: none;
   border-radius: 6px;
   background: var(--c-button);

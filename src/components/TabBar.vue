@@ -213,6 +213,7 @@ defineExpose({ getTabRect, flash })
   color: #cfd8c9;
   font: inherit;
   font-size: 14px;
+  font-weight: 600; 
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.25s ease;

@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "[YC Studio TODO]",
-        "width": 370,
-        "height": 700,
+        "width": 400,
+        "height": 750,
         "resizable": false,
         "fullscreen": false,
         "dragDropEnabled": false,

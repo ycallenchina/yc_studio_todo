@@ -345,27 +345,16 @@ function finishFlight(): void {
 <style scoped>
 /* 主框体：桌面窗口大小，固定 413 × 917，居中显示在桌面背景上 */
 .todo-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* 目标 370×700：屏幕够大时用目标值，装不下时收缩到留出呼吸边的屏幕大小（高度自适应，但不低于 600——
-     低于下限时页面出滚动条，比内容挤成一团强） */
-  width: min(370px, calc(100vw - 16px));
-  height: min(700px, calc(100vh - 16px));
-  height: min(700px, calc(100dvh - 16px));
-  min-height: 600px;
+  /* 尺寸与圆角集中在 main.css 的 :root 变量里（--frame-width / --frame-height / --frame-radius） */
+  width: var(--frame-width);
+  height: var(--frame-height);
   margin: auto;
   padding: 16px;
   background: var(--c-frame);
-  border-radius: 36px;
-}
-
-/*
- * 桌面应用（Tauri）里窗口就是框体本身：去掉浏览器用的呼吸边，正好铺满窗口，
- * 圆角外的四个小角由透明窗口透出真正的桌面。
- */
-body.is-tauri .todo-page {
-  width: min(370px, 100vw);
-  height: min(700px, 100dvh);
+  border-radius: var(--frame-radius);
 }
 </style>

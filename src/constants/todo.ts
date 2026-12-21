@@ -8,9 +8,9 @@ export interface TabDef {
 /** 顶部页签，顺序即显示顺序 */
 export const TABS: readonly TabDef[] = [
   { key: 'todo', label: 'To-do' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'cancelled', label: 'Cancelled' },
+  { key: 'pending', label: '进行中' },
+  { key: 'completed', label: '完成' },
+  { key: 'cancelled', label: '取消' },
 ]
 
 /** 标签按钮的默认文字 */

@@ -44,16 +44,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div class="sleep-overlay" :class="{ sleeping }" aria-hidden="true" />
-  </Teleport>
+  <!-- 不再 Teleport、不再盖整页：作为主框体的子元素，只覆盖框体自身区域 -->
+  <div class="sleep-overlay" :class="{ sleeping }" aria-hidden="true" />
 </template>
 
 <style scoped>
 .sleep-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  /* 吸收动画的任务副本是 z-index 1000，遮罩要盖在一切内容之上 */
+  /* 跟随主框体的圆角，遮罩只罩住框体，框体外的桌面保持原样 */
+  border-radius: var(--frame-radius);
+  /* 吸收动画的任务副本是 z-index 1000，遮罩要盖在框体内容之上 */
   z-index: 2000;
   background: rgb(0 0 0 / 0%);
   pointer-events: none;
