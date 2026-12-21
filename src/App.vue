@@ -349,12 +349,23 @@ function finishFlight(): void {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* 尺寸与圆角集中在 main.css 的 :root 变量里（--frame-width / --frame-height / --frame-radius） */
+  /* 尺寸与圆角集中在 main.css 的 :root 变量里（--frame-width / --frame-height / --frame-radius），
+     这是浏览器阶段的固定预览尺寸 */
   width: var(--frame-width);
   height: var(--frame-height);
   margin: auto;
   padding: 16px;
   background: var(--c-frame);
   border-radius: var(--frame-radius);
+}
+
+/*
+ * 桌面应用（Tauri）里窗口就是框体本身：框体跟随窗口的真实大小（弹性），
+ * 不管 DPI 缩放把配置尺寸解释成什么，框体始终和视口严丝合缝、不出现滚动条。
+ * 下限（320×600）由窗口配置的 minWidth / minHeight 锁定。
+ */
+body.is-tauri .todo-page {
+  width: 100vw;
+  height: 100dvh;
 }
 </style>

@@ -63,6 +63,8 @@ body {
  */
 body.is-tauri {
   background: transparent;
+  /* 框体跟随窗口真实大小，窗口侧不允许出现滚动条 */
+  overflow: hidden;
 }
 
 /*
