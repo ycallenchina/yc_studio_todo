@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import type { Todo } from '@/types/todo'
 import TitleText from '@/components/TitleText.vue'
+import { playBing } from '@/utils/sounds'
 
 const props = defineProps<{
   todo: Todo
@@ -77,6 +78,8 @@ async function onCheck(): Promise<void> {
     await wait(UNCHECK_MS)
   } else {
     checkState.value = 'checking'
+    // 勾选完成的"bing"：不 await，避免音效的异步过程挤占钩子动画的时序
+    void playBing()
     await wait(CHECK_MS)
   }
   if (alive) emit('toggle')

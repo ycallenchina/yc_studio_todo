@@ -8,7 +8,18 @@ on:
 
 jobs:
   build-tauri:
-    runs-on: windows-latest
+    strategy:
+      # 一个平台失败不影响另一个平台继续构建
+      fail-fast: false
+      matrix:
+        include:
+          # Windows（x64）
+          - platform: windows-latest
+            args: ''
+          # macOS（Apple Silicon M 系列，原生 arm64 包；Intel 忽略）
+          - platform: macos-14
+            args: '--target aarch64-apple-darwin'
+    runs-on: ${{ matrix.platform }}
     permissions:
       # 允许 tauri-action 创建 Release 并挂安装包
       contents: write
@@ -27,6 +38,9 @@ jobs:
 
       - name: 缓存 Rust 编译产物
         uses: Swatinem/rust-cache@v2
+        with:
+          # 两个平台分别缓存，互不覆盖
+          key: ${{ matrix.platform }}
 
       - name: 构建并发布到 Release（草稿）
         uses: tauri-apps/tauri-action@v0
@@ -38,3 +52,4 @@ jobs:
           releaseBody: '本次版本的桌面安装包（构建于 GitHub Actions）。'
           releaseDraft: true
           prerelease: false
+          args: ${{ matrix.args }}

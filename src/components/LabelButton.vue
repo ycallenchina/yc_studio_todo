@@ -170,7 +170,7 @@ function onDragStart(event: DragEvent): void {
 .label-button {
   flex: none;
   /* 按钮和改名输入框共用同一个固定宽度，不随内容伸缩；想调宽窄改这一个值 */
-  --label-width: 96px;
+  --label-width: 108px;
 }
 
 /* 改名行：色块在输入框左边 */

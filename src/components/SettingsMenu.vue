@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import type { AppData } from '@/types/appData'
+import { downloadDir, join } from '@tauri-apps/api/path'
 import { buildAppData, applyAppData, saveAppData } from '@/utils/persistence'
 import { downloadAppData, parseBackupFile } from '@/utils/backup'
 
@@ -12,6 +13,8 @@ import { downloadAppData, parseBackupFile } from '@/utils/backup'
  * 尺寸不受主窗口约束。所有确认和提示都用页内弹层（.import-dialog）。
  */
 
+const isTauri = '__TAURI_INTERNALS__' in window
+
 const rootEl = ref<HTMLElement | null>(null)
 const fileEl = ref<HTMLInputElement | null>(null)
 const open = ref(false)
@@ -21,6 +24,9 @@ let noticeTimer: number | undefined
 
 /** 待确认的导入数据：有值时显示确认弹层，确认后才真正覆盖数据 */
 const pendingImport = ref<{ data: AppData } | null>(null)
+
+/** 居中提示弹层：导出结果等，用户点确定关闭 */
+const infoDialog = ref<{ message: string; path?: string } | null>(null)
 
 function clearNotice(): void {
   window.clearTimeout(noticeTimer)
@@ -49,7 +55,11 @@ function onDocumentClick(event: MouseEvent): void {
 
 function onDocumentKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return
-  // 确认弹层优先：Esc 先关弹层，再关菜单
+  // 弹层优先：Esc 依次关提示弹层、确认弹层，最后才关菜单
+  if (infoDialog.value) {
+    infoDialog.value = null
+    return
+  }
   if (pendingImport.value) {
     cancelImport()
     return
@@ -68,9 +78,22 @@ onBeforeUnmount(() => {
   window.clearTimeout(noticeTimer)
 })
 
-function onExport(): void {
-  const name = downloadAppData(buildAppData())
-  showNotice(`已导出：${name}`)
+async function onExport(): Promise<void> {
+  try {
+    const name = downloadAppData(buildAppData())
+    // 桌面端能拿到真实路径（WebView2 下载到系统“下载”文件夹），浏览器里给通用描述
+    let location = '浏览器默认下载目录'
+    if (isTauri) {
+      const dir = await downloadDir()
+      location = await join(dir, name)
+    }
+    infoDialog.value = {
+      message: 'JSON 数据已导出',
+      path: isTauri ? location : `${location}：${name}`,
+    }
+  } catch (err) {
+    infoDialog.value = { message: `导出失败：${err instanceof Error ? err.message : '未知错误'}` }
+  }
 }
 
 /** 打开文件选择框；选了文件后由 onChangeFile 处理 */
@@ -139,6 +162,17 @@ async function confirmImport(): Promise<void> {
         <div class="import-actions">
           <button type="button" class="import-btn" @click="cancelImport">取消</button>
           <button type="button" class="import-btn import-yes" @click="confirmImport">导入</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 导出结果弹层：显示保存位置，点确定关闭 -->
+    <div v-if="infoDialog" class="import-dialog">
+      <div class="import-card">
+        <p class="import-text">{{ infoDialog.message }}</p>
+        <p v-if="infoDialog.path" class="import-path">{{ infoDialog.path }}</p>
+        <div class="import-actions">
+          <button type="button" class="import-btn" @click="infoDialog = null">确定</button>
         </div>
       </div>
     </div>
@@ -236,6 +270,16 @@ async function confirmImport(): Promise<void> {
   color: var(--text-on-dark);
   font-size: 14px;
   text-align: center;
+}
+
+/* 导出文件路径：等宽字体、允许折行 */
+.import-path {
+  margin: -6px 0 14px;
+  color: var(--text-on-dark);
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  text-align: center;
+  word-break: break-all;
 }
 
 .import-actions {
