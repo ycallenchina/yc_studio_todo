@@ -169,6 +169,8 @@ function onAddDrop(event: DragEvent): void {
   min-height: 0;
   padding: 12px;
   overflow-y: auto;
+  /* 提前给滚动条预留位置：任务从不满变超高时内容不会左右跳动 */
+  scrollbar-gutter: stable;
   border-radius: 8px;
   background: var(--c-list);
 }

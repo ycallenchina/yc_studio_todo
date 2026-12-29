@@ -4,13 +4,21 @@
 
 ## 下载安装
 
-前往 [Releases 页面](https://github.com/ycallenchina/yc_studio_todo/releases) 下载最新版本的安装包：
+前往 [Releases 页面](https://github.com/ycallenchina/yc_studio_todo/releases) Assets里下载最新版本的安装包（文件名中的版本号随发布更新），**无需安装 Node.js 或任何开发环境**：
 
-```
-YC.Studio.TODO_0.2.1_x64-setup.exe
-```
+- **Windows**（Windows 10 / 11，安装器内置 WebView2 运行时检测）：
+  ```
+  YC.Studio.TODO_版本号_x64-setup.exe
+  ```
+  双击安装即可使用。
 
-双击安装即可使用，**无需安装 Node.js 或任何开发环境**。目前提供 Windows 版本（Windows 10 / 11，内置 WebView2 运行时检测）。
+- **macOS**（Apple Silicon，M1 / M2 / M3 / M4）：
+  ```
+  YC.Studio.TODO_版本号_aarch64.dmg
+  ```
+  打开后将应用拖入"应用程序"文件夹即可。
+
+> **macOS 用户注意**：安装包未做 Apple 开发者签名，首次打开会被 Gatekeeper 拦截，需要手动放行——右键点击应用选择"打开"，或在"系统设置 → 隐私与安全性"中点击"仍要打开"。
 
 ## 功能特性
 

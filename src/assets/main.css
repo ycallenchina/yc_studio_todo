@@ -76,3 +76,53 @@ body.is-tauri {
 .dragging-ghost {
   background: color-mix(in srgb, var(--c-item) 50%, transparent);
 }
+
+/*
+ * 全局滚动条：细玻璃条（常驻）。
+ *
+ * 目标环境是 WebView2（Chromium），用 ::-webkit-* 系列；写在全局，
+ * 应用里所有滚动容器（任务列表、弹层、页面级滚动）自动统一，新增滚动区域不用管。
+ *
+ * 坑：一旦自定义了滚动条样式，默认的灰色大条和两端箭头就没了，必须自己补全
+ * track / thumb / button 各部位，否则部分浏览器会渲染出空白或怪异形状。
+ */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  /* 轨道完全透明，列表底色直接透出来 */
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  /* 滑块：白色 18% 胶囊；两侧用 1px 透明边框收窄（background-clip 保证只露 padding 区） */
+  background: rgb(255 255 255 / 18%);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 35%);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: rgb(255 255 255 / 45%);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+/* 隐藏两端默认的小箭头按钮，右下角交角处保持透明 */
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
